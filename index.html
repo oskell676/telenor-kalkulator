@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Telenor vs Altibox – Kalkulator</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a1a1a; min-height: 100vh; padding-bottom: 40px; }
+
+.header { background: #003d7a; padding: 18px 20px 16px; }
+.header h1 { color: white; font-size: 20px; font-weight: 600; }
+.header p { color: #7ec8ff; font-size: 13px; margin-top: 3px; }
+
+.content { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+.card { background: white; border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 0.5px solid #e0e0e0; }
+.card-title { font-size: 11px; font-weight: 600; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+
+.price-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.price-row:last-child { margin-bottom: 0; }
+.price-label { font-size: 15px; color: #333; }
+.price-input-wrap { display: flex; align-items: center; gap: 6px; }
+.price-input-wrap input { width: 80px; font-size: 16px; font-weight: 500; border: 1px solid #ddd; border-radius: 8px; padding: 7px 10px; text-align: right; background: #f8f8f8; color: #1a1a1a; }
+.price-input-wrap span { font-size: 13px; color: #888; }
+
+.service-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 0.5px solid #f0f0f0; }
+.service-row:last-of-type { border-bottom: none; }
+.svc-info { flex: 1; }
+.svc-name { font-size: 15px; font-weight: 500; color: #1a1a1a; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: #e1f5ee; color: #085041; white-space: nowrap; }
+.badge-no { background: #fff3e0; color: #8B4513; }
+.svc-price { font-size: 12px; color: #888; margin-top: 2px; }
+
+.toggle { width: 50px; height: 28px; border-radius: 14px; border: none; cursor: pointer; position: relative; flex-shrink: 0; transition: background 0.2s; }
+.toggle.on { background: #005bac; }
+.toggle.off { background: #ccc; }
+.knob { width: 22px; height: 22px; border-radius: 50%; background: white; position: absolute; top: 3px; transition: left 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.toggle.on .knob { left: 25px; }
+.toggle.off .knob { left: 3px; }
+
+.custom-row { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 0.5px solid #f0f0f0; }
+.custom-row input[type=text] { flex: 1; font-size: 15px; border: 1px solid #ddd; border-radius: 8px; padding: 9px 12px; background: #f8f8f8; color: #1a1a1a; }
+.custom-row input[type=number] { width: 80px; font-size: 15px; border: 1px solid #ddd; border-radius: 8px; padding: 9px 10px; background: #f8f8f8; color: #1a1a1a; text-align: right; }
+.add-btn { background: #005bac; color: white; border: none; border-radius: 8px; padding: 9px 14px; font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.add-btn:active { background: #003d7a; }
+
+.reset-btn { background: none; border: 1px solid #ddd; border-radius: 8px; padding: 8px 14px; font-size: 13px; color: #888; cursor: pointer; margin-top: 12px; width: 100%; }
+.reset-btn:active { background: #f5f5f5; }
+
+.results { background: white; border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 0.5px solid #e0e0e0; }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.metric { background: #f5f7fa; border-radius: 10px; padding: 12px 14px; }
+.metric-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+.metric-value { font-size: 22px; font-weight: 600; }
+.mv-red { color: #D85A30; }
+.mv-blue { color: #005bac; }
+.mv-green { color: #1D9E75; }
+.mv-gray { color: #888; }
+
+.saving-banner { border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; display: none; }
+.saving-banner.positive { background: #e1f5ee; }
+.saving-banner.negative { background: #faece7; }
+.saving-banner.zero { background: #f5f5f5; }
+.banner-main { font-size: 18px; font-weight: 600; }
+.banner-main.green { color: #085041; }
+.banner-main.red { color: #993C1D; }
+.banner-main.gray { color: #555; }
+.banner-sub { font-size: 13px; margin-top: 3px; }
+.banner-sub.green { color: #0F6E56; }
+.banner-sub.red { color: #D85A30; }
+
+.breakdown { border-top: 0.5px solid #f0f0f0; padding-top: 12px; margin-top: 4px; }
+.brow { display: flex; justify-content: space-between; font-size: 13px; color: #666; padding: 3px 0; }
+.brow.total-row { font-weight: 600; color: #1a1a1a; font-size: 14px; border-top: 0.5px solid #e0e0e0; margin-top: 4px; padding-top: 7px; }
+.green-t { color: #1D9E75; font-weight: 600; }
+.red-t { color: #D85A30; }
+
+.included-note { background: #e8f4fd; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #185FA5; margin-bottom: 12px; display: none; }
+.included-note strong { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Telenor vs Altibox</h1>
+  <p>Legg inn kundens tjenester – se hva de sparer</p>
+</div>
+
+<div class="content">
+
+  <div class="card">
+    <div class="card-title">Månedspriser</div>
+    <div class="price-row">
+      <span class="price-label">Altibox fiber + TV</span>
+      <div class="price-input-wrap">
+        <input type="number" id="alti-price" value="899" inputmode="numeric" onchange="saveState()">
+        <span>kr/mnd</span>
+      </div>
+    </div>
+    <div class="price-row">
+      <span class="price-label">Telenor fiber + TV-pakke</span>
+      <div class="price-input-wrap">
+        <input type="number" id="tele-price" value="1197" inputmode="numeric" onchange="saveState()">
+        <span>kr/mnd</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Strømmetjenester kunden betaler for i dag</div>
+    <div id="services-list"></div>
+    <div class="custom-row">
+      <input type="text" id="custom-name" placeholder="Annen tjeneste...">
+      <input type="number" id="custom-price" placeholder="kr" inputmode="numeric">
+      <button class="add-btn" onclick="addCustom()">+ Legg til</button>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">↺ Nullstill alle valg</button>
+  </div>
+
+  <div class="included-note" id="included-note"></div>
+
+  <div class="saving-banner" id="saving-banner">
+    <div class="banner-main" id="banner-main"></div>
+    <div class="banner-sub" id="banner-sub"></div>
+  </div>
+
+  <div class="results">
+    <div class="card-title">Kostnadssammenligning</div>
+    <div class="result-grid">
+      <div class="metric">
+        <div class="metric-label">Altibox totalt</div>
+        <div class="metric-value mv-red" id="total-alti">899 kr</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Telenor totalt</div>
+        <div class="metric-value mv-blue" id="total-tele">1 197 kr</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Sparer per mnd</div>
+        <div class="metric-value mv-gray" id="save-month">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Sparer per år</div>
+        <div class="metric-value mv-gray" id="save-year">—</div>
+      </div>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+
+</div>
+
+<script>
+const DEFAULT_SERVICES = [
+  { id:'netflix',   name:'Netflix',                 price:179, included:true  },
+  { id:'max',       name:'Max (HBO)',                price:149, included:true  },
+  { id:'disney',    name:'Disney+',                 price:119, included:true  },
+  { id:'viaplay',   name:'Viaplay Film & Serier',   price:169, included:true  },
+  { id:'tv2play',   name:'TV 2 Play (u/reklame)',   price:199, included:true  },
+  { id:'appletv',   name:'Apple TV+',               price:99,  included:true  },
+  { id:'paramount', name:'Paramount+',              price:79,  included:true  },
+  { id:'amazon',    name:'Amazon Prime',            price:69,  included:false },
+  { id:'spotify',   name:'Spotify',                 price:139, included:false },
+  { id:'nrk',       name:'NRK TV',                  price:0,   included:false },
+];
+
+let services = [];
+let customs = [];
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('telenor_calc');
+    if (saved) {
+      const data = JSON.parse(saved);
+      services = DEFAULT_SERVICES.map(def => {
+        const s = data.services && data.services.find(x => x.id === def.id);
+        return { ...def, active: s ? s.active : false };
+      });
+      customs = data.customs || [];
+      if (data.altiPrice) document.getElementById('alti-price').value = data.altiPrice;
+      if (data.telePrice) document.getElementById('tele-price').value = data.telePrice;
+    } else {
+      services = DEFAULT_SERVICES.map(s => ({ ...s, active: false }));
+      customs = [];
+    }
+  } catch(e) {
+    services = DEFAULT_SERVICES.map(s => ({ ...s, active: false }));
+    customs = [];
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('telenor_calc', JSON.stringify({
+      services: services.map(s => ({ id: s.id, active: s.active })),
+      customs,
+      altiPrice: document.getElementById('alti-price').value,
+      telePrice: document.getElementById('tele-price').value,
+    }));
+  } catch(e) {}
+}
+
+function resetAll() {
+  services = DEFAULT_SERVICES.map(s => ({ ...s, active: false }));
+  customs = [];
+  document.getElementById('alti-price').value = 899;
+  document.getElementById('tele-price').value = 1197;
+  saveState();
+  renderServices();
+}
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('nb-NO') + ' kr';
+}
+
+function renderServices() {
+  const list = document.getElementById('services-list');
+  list.innerHTML = '';
+  const all = [...services, ...customs];
+  all.forEach((svc, idx) => {
+    const row = document.createElement('div');
+    row.className = 'service-row';
+    const badgeHtml = svc.included
+      ? '<span class="badge">Inkludert i Telenor</span>'
+      : (svc.price > 0 ? '<span class="badge badge-no">Ikke inkludert</span>' : '');
+    row.innerHTML = `
+      <div class="svc-info">
+        <div class="svc-name">${svc.name} ${badgeHtml}</div>
+        <div class="svc-price">${svc.price > 0 ? svc.price + ' kr/mnd' : 'Gratis'}</div>
+      </div>
+      <button class="toggle ${svc.active ? 'on' : 'off'}" onclick="toggle(${idx})" aria-label="${svc.name}">
+        <div class="knob"></div>
+      </button>`;
+    list.appendChild(row);
+  });
+  calc();
+}
+
+function toggle(idx) {
+  if (idx < services.length) services[idx].active = !services[idx].active;
+  else customs[idx - services.length].active = !customs[idx - services.length].active;
+  saveState();
+  renderServices();
+}
+
+function addCustom() {
+  const name = document.getElementById('custom-name').value.trim();
+  const price = parseInt(document.getElementById('custom-price').value) || 0;
+  if (!name) return;
+  customs.push({ name, price, included: false, active: true });
+  document.getElementById('custom-name').value = '';
+  document.getElementById('custom-price').value = '';
+  saveState();
+  renderServices();
+}
+
+function calc() {
+  const altiBase = parseInt(document.getElementById('alti-price').value) || 0;
+  const teleBase = parseInt(document.getElementById('tele-price').value) || 0;
+  const all = [...services, ...customs];
+  const active = all.filter(s => s.active);
+  const streamTotal = active.reduce((s, x) => s + x.price, 0);
+  const includedValue = active.filter(s => s.included).reduce((s, x) => s + x.price, 0);
+  const notIncluded = active.filter(s => !s.included).reduce((s, x) => s + x.price, 0);
+  const totalAlti = altiBase + streamTotal;
+  const totalTele = teleBase + notIncluded;
+  const diff = totalAlti - totalTele;
+
+  document.getElementById('total-alti').textContent = fmt(totalAlti);
+  document.getElementById('total-tele').textContent = fmt(totalTele);
+
+  const sm = document.getElementById('save-month');
+  const sy = document.getElementById('save-year');
+  const banner = document.getElementById('saving-banner');
+  const bMain = document.getElementById('banner-main');
+  const bSub = document.getElementById('banner-sub');
+
+  if (active.length === 0) {
+    sm.textContent = '—'; sm.className = 'metric-value mv-gray';
+    sy.textContent = '—'; sy.className = 'metric-value mv-gray';
+    banner.style.display = 'none';
+  } else if (diff > 0) {
+    sm.textContent = fmt(diff); sm.className = 'metric-value mv-green';
+    sy.textContent = fmt(diff * 12); sy.className = 'metric-value mv-green';
+    banner.className = 'saving-banner positive'; banner.style.display = 'block';
+    bMain.className = 'banner-main green';
+    bMain.textContent = 'Kunden sparer ' + fmt(diff) + ' per mnd ved å bytte!';
+    bSub.className = 'banner-sub green';
+    bSub.textContent = 'Det er ' + fmt(diff * 12) + ' i året – og de beholder alle tjenestene.';
+  } else if (diff < 0) {
+    sm.textContent = fmt(Math.abs(diff)) + ' mer'; sm.className = 'metric-value mv-red';
+    sy.textContent = fmt(Math.abs(diff) * 12) + ' mer'; sy.className = 'metric-value mv-red';
+    banner.className = 'saving-banner negative'; banner.style.display = 'block';
+    bMain.className = 'banner-main red';
+    bMain.textContent = 'Telenor er ' + fmt(Math.abs(diff)) + ' dyrere per mnd';
+    bSub.className = 'banner-sub red';
+    bSub.textContent = 'Men kunden får ny tri-band ruter, portabel TV-boks og bedre teknologi.';
+  } else {
+    sm.textContent = '0 kr'; sm.className = 'metric-value mv-gray';
+    sy.textContent = '0 kr'; sy.className = 'metric-value mv-gray';
+    banner.className = 'saving-banner zero'; banner.style.display = 'block';
+    bMain.className = 'banner-main gray'; bMain.textContent = 'Samme totalpris';
+    bSub.className = 'banner-sub gray'; bSub.textContent = 'Men Telenor gir ny ruter og portabel TV-boks.';
+  }
+
+  const incNote = document.getElementById('included-note');
+  if (includedValue > 0) {
+    const names = active.filter(s => s.included).map(s => s.name).join(', ');
+    incNote.innerHTML = `<strong>${fmt(includedValue)}/mnd</strong> inkludert i Telenors TV-pakke: ${names}`;
+    incNote.style.display = 'block';
+  } else {
+    incNote.style.display = 'none';
+  }
+
+  const bd = document.getElementById('breakdown');
+  bd.innerHTML = '';
+  const row = (label, val, extra) => {
+    const d = document.createElement('div');
+    d.className = 'brow' + (extra === 'total' ? ' total-row' : '');
+    const valClass = extra === 'green' ? 'green-t' : extra === 'red' ? 'red-t' : '';
+    d.innerHTML = `<span>${label}</span><span class="${valClass}">${val}</span>`;
+    bd.appendChild(d);
+  };
+  row('Altibox fiber + TV', fmt(altiBase));
+  if (streamTotal > 0) row('Strømmetjenester', '+ ' + fmt(streamTotal), 'red');
+  row('Altibox totalt', fmt(totalAlti), 'total');
+  const sp = document.createElement('div'); sp.style.height = '6px'; bd.appendChild(sp);
+  row('Telenor fiber + TV-pakke', fmt(teleBase));
+  if (includedValue > 0) row('Inkludert i pakken', '− ' + fmt(includedValue), 'green');
+  if (notIncluded > 0) row('Tjenester ikke inkludert', '+ ' + fmt(notIncluded));
+  row('Telenor totalt', fmt(totalTele), 'total');
+}
+
+document.getElementById('alti-price').addEventListener('input', () => { saveState(); calc(); });
+document.getElementById('tele-price').addEventListener('input', () => { saveState(); calc(); });
+
+loadState();
+renderServices();
+</script>
+</body>
+</html>
